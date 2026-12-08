@@ -9,14 +9,14 @@ LogisticRegression,Other / Miscellaneous,0.9375,0.4286,0.5882,35,ADEQUATE_TEST_S
 LogisticRegression,Shopping & Retail,0.5467,0.9318,0.6891,44,ADEQUATE_TEST_SUPPORT
 LogisticRegression,Transportation,0.9412,0.9412,0.9412,68,ADEQUATE_TEST_SUPPORT
 LogisticRegression,Utilities,0.8,0.75,0.7742,16,ADEQUATE_TEST_SUPPORT
-LogisticRegression_Calibrated,Dining & Takeout,0.8296,0.9573,0.8889,117,ADEQUATE_TEST_SUPPORT
+LogisticRegression_Calibrated,Dining & Takeout,0.8406,0.9915,0.9098,117,ADEQUATE_TEST_SUPPORT
 LogisticRegression_Calibrated,Entertainment,1.0,0.8571,0.9231,21,ADEQUATE_TEST_SUPPORT
-LogisticRegression_Calibrated,Groceries,0.9459,0.9545,0.9502,110,ADEQUATE_TEST_SUPPORT
+LogisticRegression_Calibrated,Groceries,0.9815,0.9636,0.9725,110,ADEQUATE_TEST_SUPPORT
 LogisticRegression_Calibrated,Healthcare,0.9444,0.8947,0.9189,19,ADEQUATE_TEST_SUPPORT
 LogisticRegression_Calibrated,Housing & Rent,0.0,0.0,0.0,3,INSUFFICIENT_SUPPORT (<5 test rows)
-LogisticRegression_Calibrated,Income / Salary,0.8889,0.8889,0.8889,18,ADEQUATE_TEST_SUPPORT
-LogisticRegression_Calibrated,Other / Miscellaneous,0.875,0.4,0.549,35,ADEQUATE_TEST_SUPPORT
-LogisticRegression_Calibrated,Shopping & Retail,0.8125,0.8864,0.8478,44,ADEQUATE_TEST_SUPPORT
+LogisticRegression_Calibrated,Income / Salary,0.7273,0.8889,0.8,18,ADEQUATE_TEST_SUPPORT
+LogisticRegression_Calibrated,Other / Miscellaneous,0.9333,0.4,0.56,35,ADEQUATE_TEST_SUPPORT
+LogisticRegression_Calibrated,Shopping & Retail,0.7778,0.7955,0.7865,44,ADEQUATE_TEST_SUPPORT
 LogisticRegression_Calibrated,Transportation,0.9014,0.9412,0.9209,68,ADEQUATE_TEST_SUPPORT
 LogisticRegression_Calibrated,Utilities,0.8,0.75,0.7742,16,ADEQUATE_TEST_SUPPORT
 LinearSVC,Dining & Takeout,0.9821,0.9402,0.9607,117,ADEQUATE_TEST_SUPPORT

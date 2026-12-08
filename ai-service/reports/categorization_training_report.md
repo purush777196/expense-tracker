@@ -31,38 +31,45 @@
 | :--- | :--- | ---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Model A: LogisticRegression (CV-Best) | `unigram_no_stop_min1` | 0.5 | `balanced` | 0.7138 | 0.8780 | 0.7570 | **0.7635** | 0.8802 | 0.3852 | 0.3873 |
 | Model A2: LogisticRegression (Unweighted) | `bigram_eng_stop_min1_10k` | 10.0 | `None` | 0.7109 | 0.8670 | 0.7038 | **0.7275** | 0.8558 | 0.0656 | 0.1991 |
-| Model A3: LogisticRegression (Sigmoid Calibrated) | `unigram_no_stop_min1` | 0.5 | `balanced` | 0.7138 | 0.8803 | 0.7530 | **0.7662** | 0.8712 | 0.1269 | 0.1969 |
+| Model A3: LogisticRegression (Sigmoid Calibrated) | `unigram_no_stop_min1` | 0.5 | `balanced` | 0.7138 | 0.8825 | 0.7482 | **0.7566** | 0.8733 | 0.1277 | 0.1970 |
 | Model B: LinearSVC (CV-Best) | `unigram_no_stop_min1` | 0.1 | `balanced` | 0.7172 | 0.8780 | 0.7495 | **0.7517** | 0.8788 | N/A (non-prob) | N/A (non-prob) |
 
 ## 5. Selected Model: `LogisticRegression_Calibrated`
-- **Test Accuracy:** 0.8803
-- **Test Balanced Accuracy:** 0.7530
-- **Test Macro Precision / Recall / F1:** 0.7998 / 0.7530 / **0.7662**
-- **Test Weighted F1:** 0.8712
+- **Test Accuracy:** 0.8825
+- **Test Balanced Accuracy:** 0.7482
+- **Test Macro Precision / Recall / F1:** 0.7906 / 0.7482 / **0.7566**
+- **Test Weighted F1:** 0.8733
 
 ### Per-Class Held-Out Test Metrics (Selected Model)
 | Canonical Category | Precision | Recall | F1 | Support | Adequacy |
 | :--- | ---: | ---: | ---: | ---: | :--- |
-| Dining & Takeout | 0.8296 | 0.9573 | 0.8889 | 117 | ADEQUATE_TEST_SUPPORT |
+| Dining & Takeout | 0.8406 | 0.9915 | 0.9098 | 117 | ADEQUATE_TEST_SUPPORT |
 | Entertainment | 1.0000 | 0.8571 | 0.9231 | 21 | ADEQUATE_TEST_SUPPORT |
-| Groceries | 0.9459 | 0.9545 | 0.9502 | 110 | ADEQUATE_TEST_SUPPORT |
+| Groceries | 0.9815 | 0.9636 | 0.9725 | 110 | ADEQUATE_TEST_SUPPORT |
 | Healthcare | 0.9444 | 0.8947 | 0.9189 | 19 | ADEQUATE_TEST_SUPPORT |
 | Housing & Rent | 0.0000 | 0.0000 | 0.0000 | 3 | INSUFFICIENT_SUPPORT (<5 test rows) |
-| Income / Salary | 0.8889 | 0.8889 | 0.8889 | 18 | ADEQUATE_TEST_SUPPORT |
-| Other / Miscellaneous | 0.8750 | 0.4000 | 0.5490 | 35 | ADEQUATE_TEST_SUPPORT |
-| Shopping & Retail | 0.8125 | 0.8864 | 0.8478 | 44 | ADEQUATE_TEST_SUPPORT |
+| Income / Salary | 0.7273 | 0.8889 | 0.8000 | 18 | ADEQUATE_TEST_SUPPORT |
+| Other / Miscellaneous | 0.9333 | 0.4000 | 0.5600 | 35 | ADEQUATE_TEST_SUPPORT |
+| Shopping & Retail | 0.7778 | 0.7955 | 0.7865 | 44 | ADEQUATE_TEST_SUPPORT |
 | Transportation | 0.9014 | 0.9412 | 0.9209 | 68 | ADEQUATE_TEST_SUPPORT |
 | Utilities | 0.8000 | 0.7500 | 0.7742 | 16 | ADEQUATE_TEST_SUPPORT |
 
 ### Source-Aware Test Results (Post-Split Evaluation Only)
-- **daily_household_transactions:** 390 test rows (10 classes present) -> Accuracy=0.9051, Macro F1 (present)=0.7915, Weighted F1=0.8999
+- **daily_household_transactions:** 390 test rows (10 classes present) -> Accuracy=0.9077, Macro F1 (present)=0.7809, Weighted F1=0.9020
 - **expense_data_1:** 61 test rows (8 classes present) -> Accuracy=0.7213, Macro F1 (present)=0.3693, Weighted F1=0.6895
 
 ## 6. Confidence Calibration & Safe Abstention Behavior
-- **Test prediction status counts:** `{'HIGH_CONFIDENCE': 341, 'REQUIRES_CONFIRMATION': 72, 'UNCERTAIN_ABSTAIN': 38}`
-- **Selective accuracy on `HIGH_CONFIDENCE` predictions:** 0.9677
+- **Calibration splitter:** Precomputed `StratifiedGroupKFold(n_splits=3, shuffle=True, random_state=42)` grouped by `norm_description` strictly inside the 1,837-row training partition (0 group overlap across all 3 calibration folds).
+- **Test prediction status counts:** `{'HIGH_CONFIDENCE': 329, 'REQUIRES_CONFIRMATION': 91, 'UNCERTAIN_ABSTAIN': 31}`
+- **Selective accuracy on `HIGH_CONFIDENCE` predictions:** 0.9848
 - LinearSVC raw hyperplane scores are NOT probabilities and are never presented as percentages.
 - Logistic Regression probability outputs (`predict_proba`) are evaluated with 10-bin ECE and Brier Score; low-confidence / OOV / empty descriptions abstain (`Uncategorized`) or request top-3 user confirmation.
+
+| Calibration Fold | Cal Train Rows (Groups) | Cal Val Rows (Groups) | Group Overlap | Missing Train/Val Classes | Housing & Rent (Tr / Val) |
+| :--- | :--- | :--- | ---: | :--- | :--- |
+| Cal Fold 0 | 1227 (660) | 610 (309) | 0 | 0 / 0 | 2 / 1 |
+| Cal Fold 1 | 1229 (635) | 608 (334) | 0 | 0 / 0 | 2 / 1 |
+| Cal Fold 2 | 1218 (643) | 619 (326) | 0 | 0 / 0 | 2 / 1 |
 
 ## 7. Collision Sensitivity Check (5 Excluded Rows)
 | Description | True Row Label | Source | Predicted Category | Status |
@@ -74,7 +81,7 @@
 | water jar | Groceries | daily_household_transactions | Uncategorized | UNCERTAIN_ABSTAIN |
 
 ## 8. Artifact & Reproducibility Summary
-- **Pipeline artifact:** `ai-service\models\categorization_pipeline.joblib` (200,389 bytes)
+- **Pipeline artifact:** `ai-service\models\categorization_pipeline.joblib` (212,901 bytes)
 - **Metadata file:** `ai-service\models\categorization_metadata.json`
 
 ## 9. Known Limitations

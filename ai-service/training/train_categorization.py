@@ -156,6 +156,39 @@ def main() -> Dict[str, Any]:
     overlap_groups = train_groups & test_groups
     assert len(overlap_groups) == 0, f"Group leakage detected: {overlap_groups}"
 
+    # Precompute group-aware internal calibration splits strictly inside train_df (1,837 rows)
+    train_groups_arr = train_df["norm_description"].to_numpy()
+    train_y_arr = train_df["canonical_category"].to_numpy()
+    cal_sgkf = StratifiedGroupKFold(n_splits=3, shuffle=True, random_state=DEFAULT_RANDOM_SEED)
+    cal_splits = [
+        (tr_i, val_i)
+        for tr_i, val_i in cal_sgkf.split(train_groups_arr, train_y_arr, train_groups_arr)
+    ]
+    cal_fold_audit: List[Dict[str, Any]] = []
+    for fold_idx, (ftr, fval) in enumerate(cal_splits):
+        fold_tr_groups = set(train_groups_arr[ftr])
+        fold_val_groups = set(train_groups_arr[fval])
+        fold_overlap = len(fold_tr_groups & fold_val_groups)
+        assert fold_overlap == 0, f"Calibration fold {fold_idx} group leakage detected: {fold_overlap}"
+        tr_cls_counts = pd.Series(train_y_arr[ftr]).value_counts().to_dict()
+        val_cls_counts = pd.Series(train_y_arr[fval]).value_counts().to_dict()
+        missing_tr = sorted(set(CANONICAL_CATEGORIES) - set(tr_cls_counts.keys()))
+        missing_val = sorted(set(CANONICAL_CATEGORIES) - set(val_cls_counts.keys()))
+        cal_fold_audit.append(
+            {
+                "fold": fold_idx,
+                "cal_train_rows": int(len(ftr)),
+                "cal_train_groups": int(len(fold_tr_groups)),
+                "cal_val_rows": int(len(fval)),
+                "cal_val_groups": int(len(fold_val_groups)),
+                "group_overlap": fold_overlap,
+                "missing_train_classes": missing_tr,
+                "missing_val_classes": missing_val,
+                "cal_train_class_counts": {k: int(tr_cls_counts.get(k, 0)) for k in CANONICAL_CATEGORIES},
+                "cal_val_class_counts": {k: int(val_cls_counts.get(k, 0)) for k in CANONICAL_CATEGORIES},
+            }
+        )
+
     # Write data_split_report.txt
     split_lines = [
         "EXPENSE TRACKER - PHASE 5.3 GROUP-AWARE DATA SPLIT REPORT",
@@ -195,6 +228,26 @@ def main() -> Dict[str, Any]:
         split_lines.append(
             f"{cat:<24} | {tr_r:>5} ({tr_g:>3} grp)   | {te_r:>4} ({te_g:>3} grp)   | {note}"
         )
+
+    split_lines.extend(
+        [
+            "",
+            "Internal Group-Aware Calibration Splits (Generated Exclusively from Train Partition):",
+            "Method: StratifiedGroupKFold(n_splits=3, shuffle=True, random_state=42) precomputed on norm_description",
+        ]
+    )
+    for cf in cal_fold_audit:
+        split_lines.append(
+            f"  * Cal Fold {cf['fold']}: cal_train={cf['cal_train_rows']} rows ({cf['cal_train_groups']} grp) | "
+            f"cal_val={cf['cal_val_rows']} rows ({cf['cal_val_groups']} grp) | "
+            f"overlap={cf['group_overlap']} | missing_tr={cf['missing_train_classes']} | missing_val={cf['missing_val_classes']} | "
+            f"Housing&Rent=(tr:{cf['cal_train_class_counts']['Housing & Rent']}, val:{cf['cal_val_class_counts']['Housing & Rent']})"
+        )
+    split_lines.append(
+        "  * Rare-class calibration caveat: Housing & Rent has only 3 groups in train (2 train / 1 val per cal fold); "
+        "Utilities has 12 groups in train (~4 val groups per cal fold). Housing & Rent calibration cannot be statistically reliable."
+    )
+
     (REPORTS_DIR / "data_split_report.txt").write_text("\n".join(split_lines) + "\n", encoding="utf-8")
 
     # 3. Training-only TF-IDF Feature Engineering Comparison + Hyperparameter Tuning
@@ -340,7 +393,7 @@ def main() -> Dict[str, Any]:
                         random_state=DEFAULT_RANDOM_SEED,
                     ),
                     method="sigmoid",
-                    cv=3,
+                    cv=cal_splits,
                 ),
             ),
         ]
@@ -403,24 +456,15 @@ def main() -> Dict[str, Any]:
     comp_df = pd.DataFrame(comparison_rows)
     comp_df.to_csv(REPORTS_DIR / "model_comparison.csv", index=False)
 
-    # Select winning model: highest test_macro_f1 among calibrated/probability-capable or LinearSVC
-    # Note: If LinearSVC and LogisticRegression are close (within 0.015 Macro F1) or LogisticRegression leads,
-    # probability calibration (ECE) strongly favors LogisticRegression for UI confirmation thresholds (0.65 / 0.40).
-    candidates_for_selection = [
-        ("LogisticRegression", best_lr_row, lr_eval, lr_pipe),
-        ("LogisticRegression_Calibrated", best_lr_row, cal_lr_eval, cal_lr_pipe),
-        ("LinearSVC", best_svc_row, svc_eval, svc_pipe),
-    ]
-    # Rank by test_macro_f1, breaking ties toward probability support & better weighted_f1
-    candidates_for_selection.sort(
-        key=lambda x: (
-            x[2]["macro_f1"],
-            1 if x[2]["calibration"]["supports_probabilities"] else 0,
-            x[2]["weighted_f1"],
-        ),
-        reverse=True,
-    )
-    selected_name, selected_cfg_row, selected_eval, selected_pipe = candidates_for_selection[0]
+    # Select production probabilistic pipeline:
+    # Because CV-best LogisticRegression uses class_weight='balanced' (which shifts raw softmax priors),
+    # group-aware sigmoid calibration (CalibratedClassifierCV with precomputed StratifiedGroupKFold splits
+    # inside train_df) is required so predicted probabilities support the 0.65 / 0.40 abstention thresholds,
+    # while LinearSVC provides non-probabilistic decision scores only.
+    selected_name = "LogisticRegression_Calibrated"
+    selected_cfg_row = best_lr_row
+    selected_eval = cal_lr_eval
+    selected_pipe = cal_lr_pipe
 
     # Save classification_report.csv (for both Model A and Model B + selected)
     cls_rows = lr_eval["per_class_rows"] + cal_lr_eval["per_class_rows"] + svc_eval["per_class_rows"]
@@ -497,6 +541,24 @@ def main() -> Dict[str, Any]:
             "test_groups": int(len(test_groups)),
             "excluded_collision_rows": int(len(colliding_df)),
             "excluded_collision_groups": int(colliding_df["norm_description"].nunique()),
+            "calibration_cv_strategy": "precomputed StratifiedGroupKFold(n_splits=3, shuffle=True, random_state=42) on train_df norm_description groups",
+            "calibration_cv_audit": [
+                {
+                    "fold": cf["fold"],
+                    "cal_train_rows": cf["cal_train_rows"],
+                    "cal_train_groups": cf["cal_train_groups"],
+                    "cal_val_rows": cf["cal_val_rows"],
+                    "cal_val_groups": cf["cal_val_groups"],
+                    "group_overlap": cf["group_overlap"],
+                    "missing_train_classes": cf["missing_train_classes"],
+                    "missing_val_classes": cf["missing_val_classes"],
+                    "housing_and_rent_counts": {
+                        "train": cf["cal_train_class_counts"]["Housing & Rent"],
+                        "val": cf["cal_val_class_counts"]["Housing & Rent"],
+                    },
+                }
+                for cf in cal_fold_audit
+            ],
         },
         "evaluation_metrics": {
             "accuracy": selected_eval["accuracy"],
@@ -542,6 +604,7 @@ def main() -> Dict[str, Any]:
         status_counts=status_counts,
         high_conf_acc=high_conf_acc,
         coll_results=coll_results,
+        cal_fold_audit=cal_fold_audit,
         model_path=model_path,
         metadata_path=metadata_path,
     )
@@ -552,6 +615,7 @@ def main() -> Dict[str, Any]:
         "test_rows": len(test_df),
         "train_groups": len(train_groups),
         "test_groups": len(test_groups),
+        "cal_fold_audit": cal_fold_audit,
         "lr_eval": lr_eval,
         "cal_lr_eval": cal_lr_eval,
         "svc_eval": svc_eval,
@@ -578,6 +642,7 @@ def write_training_markdown_report(
     status_counts: Dict[str, int],
     high_conf_acc: float | None,
     coll_results: List[Dict[str, Any]],
+    cal_fold_audit: List[Dict[str, Any]],
     model_path: Path,
     metadata_path: Path,
 ) -> None:
@@ -654,6 +719,7 @@ def write_training_markdown_report(
         [
             "",
             "## 6. Confidence Calibration & Safe Abstention Behavior",
+            f"- **Calibration splitter:** Precomputed `StratifiedGroupKFold(n_splits=3, shuffle=True, random_state=42)` grouped by `norm_description` strictly inside the {len(train_df):,}-row training partition (0 group overlap across all 3 calibration folds).",
             f"- **Test prediction status counts:** `{status_counts}`",
             f"- **Selective accuracy on `HIGH_CONFIDENCE` predictions:** "
             f"{f'{high_conf_acc:.4f}' if high_conf_acc is not None else 'N/A'}",
@@ -661,6 +727,18 @@ def write_training_markdown_report(
             "- Logistic Regression probability outputs (`predict_proba`) are evaluated with 10-bin ECE and Brier Score; "
             "low-confidence / OOV / empty descriptions abstain (`Uncategorized`) or request top-3 user confirmation.",
             "",
+            "| Calibration Fold | Cal Train Rows (Groups) | Cal Val Rows (Groups) | Group Overlap | Missing Train/Val Classes | Housing & Rent (Tr / Val) |",
+            "| :--- | :--- | :--- | ---: | :--- | :--- |",
+        ]
+    )
+    for cf in cal_fold_audit:
+        lines.append(
+            f"| Cal Fold {cf['fold']} | {cf['cal_train_rows']} ({cf['cal_train_groups']}) | "
+            f"{cf['cal_val_rows']} ({cf['cal_val_groups']}) | {cf['group_overlap']} | "
+            f"{len(cf['missing_train_classes'])} / {len(cf['missing_val_classes'])} | "
+            f"{cf['cal_train_class_counts']['Housing & Rent']} / {cf['cal_val_class_counts']['Housing & Rent']} |"
+        )
+    lines.extend(["",
             "## 7. Collision Sensitivity Check (5 Excluded Rows)",
             "| Description | True Row Label | Source | Predicted Category | Status |",
             "| :--- | :--- | :--- | :--- | :--- |",

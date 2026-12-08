@@ -95,6 +95,21 @@ class TestCategorizationModelAndInference(unittest.TestCase):
         self.assertIn("tfidf", self.categorizer.pipeline.named_steps)
         self.assertIn("clf", self.categorizer.pipeline.named_steps)
 
+    def test_calibration_uses_group_aware_splits_with_zero_overlap(self) -> None:
+        clf = self.categorizer.pipeline.named_steps["clf"]
+        # Ensure ordinary integer cv=3 is NOT used
+        self.assertNotIsInstance(clf.cv, int)
+        self.assertIsInstance(clf.cv, list)
+        self.assertEqual(len(clf.cv), 3)
+
+        # Verify metadata calibration audit reports zero group overlap across all calibration folds
+        cal_audit = self.metadata["training_config"]["calibration_cv_audit"]
+        self.assertEqual(len(cal_audit), 3)
+        for fold in cal_audit:
+            self.assertEqual(fold["group_overlap"], 0)
+            self.assertEqual(fold["missing_train_classes"], [])
+            self.assertEqual(fold["missing_val_classes"], [])
+
     def test_valid_predictions_are_canonical_and_use_text_only(self) -> None:
         samples = [
             "Netflix monthly subscription",

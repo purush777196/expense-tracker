@@ -30,3 +30,10 @@ Other / Miscellaneous    |   151 ( 89 grp)   |   35 ( 29 grp)   | Adequate group
 Shopping & Retail        |   176 (137 grp)   |   44 ( 34 grp)   | Adequate group & row support
 Transportation           |   271 (169 grp)   |   68 ( 41 grp)   | Adequate group & row support
 Utilities                |    71 ( 12 grp)   |   16 (  8 grp)   | Adequate group & row support
+
+Internal Group-Aware Calibration Splits (Generated Exclusively from Train Partition):
+Method: StratifiedGroupKFold(n_splits=3, shuffle=True, random_state=42) precomputed on norm_description
+  * Cal Fold 0: cal_train=1227 rows (660 grp) | cal_val=610 rows (309 grp) | overlap=0 | missing_tr=[] | missing_val=[] | Housing&Rent=(tr:2, val:1)
+  * Cal Fold 1: cal_train=1229 rows (635 grp) | cal_val=608 rows (334 grp) | overlap=0 | missing_tr=[] | missing_val=[] | Housing&Rent=(tr:2, val:1)
+  * Cal Fold 2: cal_train=1218 rows (643 grp) | cal_val=619 rows (326 grp) | overlap=0 | missing_tr=[] | missing_val=[] | Housing&Rent=(tr:2, val:1)
+  * Rare-class calibration caveat: Housing & Rent has only 3 groups in train (2 train / 1 val per cal fold); Utilities has 12 groups in train (~4 val groups per cal fold). Housing & Rent calibration cannot be statistically reliable.

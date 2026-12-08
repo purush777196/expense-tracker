@@ -1,11 +1,11 @@
 true_label \ predicted_label,Dining & Takeout,Entertainment,Groceries,Healthcare,Housing & Rent,Income / Salary,Other / Miscellaneous,Shopping & Retail,Transportation,Utilities
-Dining & Takeout,112,0,5,0,0,0,0,0,0,0
+Dining & Takeout,116,0,1,0,0,0,0,0,0,0
 Entertainment,0,18,0,0,0,0,0,2,1,0
-Groceries,3,0,105,1,0,0,0,1,0,0
+Groceries,2,0,106,1,0,0,0,1,0,0
 Healthcare,0,0,0,17,0,0,0,2,0,0
 Housing & Rent,3,0,0,0,0,0,0,0,0,0
 Income / Salary,0,0,0,0,1,16,0,1,0,0
 Other / Miscellaneous,8,0,1,0,0,2,14,2,5,3
-Shopping & Retail,4,0,0,0,0,0,0,39,1,0
-Transportation,2,0,0,0,0,0,1,1,64,0
+Shopping & Retail,4,0,0,0,0,4,0,35,1,0
+Transportation,2,0,0,0,0,0,0,2,64,0
 Utilities,3,0,0,0,0,0,1,0,0,12
