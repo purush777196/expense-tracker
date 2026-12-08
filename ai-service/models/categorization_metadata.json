@@ -1,0 +1,89 @@
+{
+  "model_name": "LogisticRegression_Calibrated",
+  "model_version": "1.0.0-phase5.3",
+  "training_timestamp_utc": "2026-12-08T03:38:24.607732+00:00",
+  "random_seed": 42,
+  "dataset_path": "datasets/processed/categorization_data.csv",
+  "dataset_sha256": "d5725547dca658eee0fabced10026bee8eb5ab5add12ffcdc392c97fd7769c38",
+  "training_procedure": "Group-aware 80/20 holdout via StratifiedGroupKFold(n_splits=5, fold=0); hyperparameters tuned strictly on training split via 3-fold StratifiedGroupKFold; final artifact fitted on approved training split (1,837 rows / 969 unique groups) so reported holdout test metrics correspond 1:1 with the serialized model.",
+  "canonical_classes": [
+    "Dining & Takeout",
+    "Entertainment",
+    "Groceries",
+    "Healthcare",
+    "Housing & Rent",
+    "Income / Salary",
+    "Other / Miscellaneous",
+    "Shopping & Retail",
+    "Transportation",
+    "Utilities"
+  ],
+  "preprocessing_config": {
+    "text_normalizer": "ai-service/training/preprocessing.py:normalize_description",
+    "tfidf_config": {
+      "name": "unigram_no_stop_min1",
+      "ngram_range": [
+        1,
+        1
+      ],
+      "min_df": 1,
+      "max_features": 5000,
+      "stop_words": null,
+      "sublinear_tf": true,
+      "lowercase": true
+    }
+  },
+  "training_config": {
+    "C": 0.5,
+    "class_weight": "balanced",
+    "train_rows": 1837,
+    "train_groups": 969,
+    "test_rows": 451,
+    "test_groups": 247,
+    "excluded_collision_rows": 5,
+    "excluded_collision_groups": 2
+  },
+  "evaluation_metrics": {
+    "accuracy": 0.8803,
+    "balanced_accuracy": 0.753,
+    "macro_precision": 0.7998,
+    "macro_recall": 0.753,
+    "macro_f1": 0.7662,
+    "weighted_f1": 0.8712,
+    "calibration": {
+      "supports_probabilities": true,
+      "ece_10_bins": 0.126872,
+      "multiclass_brier_score": 0.19691,
+      "mean_top_probability": 0.760193
+    },
+    "source_metrics": {
+      "daily_household_transactions": {
+        "support_rows": 390,
+        "classes_present": 10,
+        "accuracy": 0.9051,
+        "macro_f1_present_classes": 0.7915,
+        "weighted_f1_present_classes": 0.8999
+      },
+      "expense_data_1": {
+        "support_rows": 61,
+        "classes_present": 8,
+        "accuracy": 0.7213,
+        "macro_f1_present_classes": 0.3693,
+        "weighted_f1_present_classes": 0.6895
+      }
+    },
+    "abstention_test_status_counts": {
+      "HIGH_CONFIDENCE": 341,
+      "REQUIRES_CONFIRMATION": 72,
+      "UNCERTAIN_ABSTAIN": 38
+    },
+    "high_confidence_selective_accuracy": 0.9677
+  },
+  "dependency_versions": {
+    "python": "3.13.2",
+    "scikit_learn": "1.9.1",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "joblib": "1.6.0"
+  }
+}
