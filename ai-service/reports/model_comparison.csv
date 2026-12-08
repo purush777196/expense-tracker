@@ -1,0 +1,5 @@
+model_label,tfidf_config,C,class_weight,cv_macro_f1,test_accuracy,test_balanced_accuracy,test_macro_precision,test_macro_recall,test_macro_f1,test_weighted_f1,ece_10_bins,brier_score
+Model A: LogisticRegression (CV-Best),unigram_no_stop_min1,0.5,balanced,0.7138,0.878,0.757,0.8004,0.757,0.7635,0.8802,0.385166,0.387284
+Model A2: LogisticRegression (Unweighted),bigram_eng_stop_min1_10k,10.0,None,0.7109,0.867,0.7038,0.7992,0.7038,0.7275,0.8558,0.065581,0.199074
+Model A3: LogisticRegression (Sigmoid Calibrated),unigram_no_stop_min1,0.5,balanced,0.7138,0.8825,0.7482,0.7906,0.7482,0.7566,0.8733,0.12774,0.197023
+Model B: LinearSVC (CV-Best),unigram_no_stop_min1,0.1,balanced,0.7172,0.878,0.7495,0.7838,0.7495,0.7517,0.8788,,

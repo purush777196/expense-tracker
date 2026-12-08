@@ -1,0 +1,39 @@
+EXPENSE TRACKER - PHASE 5.3 GROUP-AWARE DATA SPLIT REPORT
+================================================================================
+Source Dataset         : C:\Users\ASUS\OneDrive\Desktop\ElevateIQ Projects\expense tracker\datasets\processed\categorization_data.csv
+Dataset SHA-256        : d5725547dca658eee0fabced10026bee8eb5ab5add12ffcdc392c97fd7769c38
+Random Seed            : 42
+Total Input Rows       : 2293
+Unique Norm Groups All : 2293 rows -> 1218 groups
+Collision Groups Excl. : 2 groups (5 rows: 'beer', 'water jar')
+Primary Experiment Rows: 2288 rows across 1216 unique normalized groups
+
+Holdout Split Method   : StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42) -> Fold 0 as untouched test
+Train Rows / Groups    : 1837 rows / 969 unique normalized groups (80.29%)
+Test Rows / Groups     : 451 rows / 247 unique normalized groups (19.71%)
+Train/Test Group Overlap: 0 (STRICT ZERO LEAKAGE VERIFIED)
+
+Source Distribution in Splits (metadata only, NOT used as model features):
+  * Train sources: {'daily_household_transactions': 1641, 'expense_data_1': 196}
+  * Test sources : {'daily_household_transactions': 390, 'expense_data_1': 61}
+
+Per-Class Split Distribution (Rows & Unique Normalized Groups):
+Category                 | Train Rows (Groups) | Test Rows (Groups) | Rare-Class / Adequacy Note
+-------------------------+---------------------+--------------------+----------------------------------------
+Dining & Takeout         |   467 (261 grp)   |  117 ( 67 grp)   | Adequate group & row support
+Entertainment            |    83 ( 40 grp)   |   21 (  9 grp)   | Adequate group & row support
+Groceries                |   441 (180 grp)   |  110 ( 39 grp)   | Adequate group & row support
+Healthcare               |    77 ( 57 grp)   |   19 ( 12 grp)   | Adequate group & row support
+Housing & Rent           |     3 (  3 grp)   |    3 (  1 grp)   | INSUFFICIENT TEST SUPPORT (<5 rows / 1 group)
+Income / Salary          |    97 ( 21 grp)   |   18 (  7 grp)   | Adequate group & row support
+Other / Miscellaneous    |   151 ( 89 grp)   |   35 ( 29 grp)   | Adequate group & row support
+Shopping & Retail        |   176 (137 grp)   |   44 ( 34 grp)   | Adequate group & row support
+Transportation           |   271 (169 grp)   |   68 ( 41 grp)   | Adequate group & row support
+Utilities                |    71 ( 12 grp)   |   16 (  8 grp)   | Adequate group & row support
+
+Internal Group-Aware Calibration Splits (Generated Exclusively from Train Partition):
+Method: StratifiedGroupKFold(n_splits=3, shuffle=True, random_state=42) precomputed on norm_description
+  * Cal Fold 0: cal_train=1227 rows (660 grp) | cal_val=610 rows (309 grp) | overlap=0 | missing_tr=[] | missing_val=[] | Housing&Rent=(tr:2, val:1)
+  * Cal Fold 1: cal_train=1229 rows (635 grp) | cal_val=608 rows (334 grp) | overlap=0 | missing_tr=[] | missing_val=[] | Housing&Rent=(tr:2, val:1)
+  * Cal Fold 2: cal_train=1218 rows (643 grp) | cal_val=619 rows (326 grp) | overlap=0 | missing_tr=[] | missing_val=[] | Housing&Rent=(tr:2, val:1)
+  * Rare-class calibration caveat: Housing & Rent has only 3 groups in train (2 train / 1 val per cal fold); Utilities has 12 groups in train (~4 val groups per cal fold). Housing & Rent calibration cannot be statistically reliable.

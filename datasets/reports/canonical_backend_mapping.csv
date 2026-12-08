@@ -1,0 +1,11 @@
+canonical_category,backend_category_name,backend_category_type,backend_color_hex,backend_icon_name,mapping_type,notes
+Housing & Rent,Housing & Rent,EXPENSE,#EF4444,Home,EXACT,Direct 1:1 match to seeded V2 system category
+Groceries,Groceries,EXPENSE,#10B981,ShoppingCart,EXACT,Direct 1:1 match to seeded V2 system category
+Dining & Takeout,Dining & Food,EXPENSE,#8B5CF6,Utensils,NAME_NORMALIZED,dataset-strategy.md label 'Dining & Takeout' maps to V2 seeded category 'Dining & Food'
+Utilities,Utilities,EXPENSE,#F59E0B,Zap,EXACT,Direct 1:1 match to seeded V2 system category
+Transportation,Transportation,EXPENSE,#3B82F6,Car,EXACT,Direct 1:1 match to seeded V2 system category
+Healthcare,Healthcare,EXPENSE,#EC4899,Activity,EXACT,Direct 1:1 match to seeded V2 system category
+Entertainment,Entertainment,EXPENSE,#6366F1,Film,EXACT,Direct 1:1 match to seeded V2 system category
+Shopping & Retail,Shopping & Retail,EXPENSE,#14B8A6,ShoppingBag,EXACT,Direct 1:1 match to seeded V2 system category
+Income / Salary,Salary,INCOME,#10B981,Briefcase,PRIMARY_WITH_SUB_TYPES,"Primary V2 match is 'Salary'; non-salary credits can refine to seeded 'Investments & Dividends', 'Freelance & Contracts', or 'Other Income'"
+Other / Miscellaneous,Other Expense,EXPENSE,#64748B,MoreHorizontal,TYPE_PARTITIONED,"Maps to V2 'Other Expense' when transaction_type=EXPENSE, and V2 'Other Income' (#64748B, PlusCircle) when transaction_type=INCOME"

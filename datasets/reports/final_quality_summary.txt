@@ -1,0 +1,85 @@
+EXPENSE TRACKER - PHASE 5.2 FINAL RECONCILIATION & QUALITY AUDIT SUMMARY
+Status: AUDIT COMPLETE (No ML model training performed; raw CSVs untouched)
+
+========================================================================================
+AUDIT 1: CATEGORIZATION ROW RECONCILIATION
+========================================================================================
+- expense_data_1:
+    Original input rows            : 277
+    Exact duplicate rows removed   : 0
+    Deduplicated rows              : 277
+    Missing description rows       : 4
+    Usable description rows        : 273
+    Excluded by transaction type   : 0 (TRANSFER_OUT with text)
+    Excluded by category mapping   : 0 (Investment/Internal Transfer with text)
+    Excluded as unmapped           : 14 (recorded in unmapped_review.csv)
+    Excluded for other reasons     : 0
+    Final categorization rows      : 259 (INCOME=46, EXPENSE=213)
+    Mathematical reconciliation OK : true
+- daily_household_transactions:
+    Original input rows            : 2461
+    Exact duplicate rows removed   : 9
+    Deduplicated rows              : 2452
+    Missing description rows       : 252
+    Usable description rows        : 2200
+    Excluded by transaction type   : 11 (TRANSFER_OUT with text)
+    Excluded by category mapping   : 118 (Investment/Internal Transfer with text)
+    Excluded as unmapped           : 37 (recorded in unmapped_review.csv)
+    Excluded for other reasons     : 0
+    Final categorization rows      : 2034 (INCOME=99, EXPENSE=1935)
+    Mathematical reconciliation OK : true
+- TOTAL:
+    Original input rows            : 2738
+    Exact duplicate rows removed   : 9
+    Deduplicated rows              : 2729
+    Missing description rows       : 256
+    Usable description rows        : 2473
+    Excluded by transaction type   : 11 (TRANSFER_OUT with text)
+    Excluded by category mapping   : 118 (Investment/Internal Transfer with text)
+    Excluded as unmapped           : 51 (recorded in unmapped_review.csv)
+    Excluded for other reasons     : 0
+    Final categorization rows      : 2293 (INCOME=145, EXPENSE=2148)
+    Mathematical reconciliation OK : true
+  * Income Inclusion Note: INCOME records with descriptions ARE intentionally included in categorization_data.csv
+    because 'Income / Salary' is class #9 of the Canonical Taxonomy in docs/ai/dataset-strategy.md.
+  * Audit Log: 590 total excluded-event rows recorded in datasets/reports/exclusion_audit.csv.
+
+========================================================================================
+AUDIT 2: CANONICAL TAXONOMY & BACKEND CATEGORY MAPPING
+========================================================================================
+- Canonical classes verified (exact 10 classes): 10
+- Seeded backend categories reference: backend/src/main/resources/db/migration/V2__seed_system_categories.sql
+  * Housing & Rent         -> Backend 'Housing & Rent' [EXPENSE] (EXACT)
+  * Groceries              -> Backend 'Groceries' [EXPENSE] (EXACT)
+  * Dining & Takeout       -> Backend 'Dining & Food' [EXPENSE] (NAME_NORMALIZED)
+  * Utilities              -> Backend 'Utilities' [EXPENSE] (EXACT)
+  * Transportation         -> Backend 'Transportation' [EXPENSE] (EXACT)
+  * Healthcare             -> Backend 'Healthcare' [EXPENSE] (EXACT)
+  * Entertainment          -> Backend 'Entertainment' [EXPENSE] (EXACT)
+  * Shopping & Retail      -> Backend 'Shopping & Retail' [EXPENSE] (EXACT)
+  * Income / Salary        -> Backend 'Salary' [INCOME] (PRIMARY_WITH_SUB_TYPES)
+  * Other / Miscellaneous  -> Backend 'Other Expense' [EXPENSE] (TYPE_PARTITIONED)
+
+========================================================================================
+AUDIT 3: FORECASTING ZERO-DAY SEMANTICS & DECIMAL INVARIANTS
+========================================================================================
+- D2 Continuous Calendar Range       : 2015-01-01 to 2018-09-20 (1359 days)
+- Days with qualifying expenses (>=1): 796
+- Days with zero qualifying expenses : 563
+    * Other non-expense rows present : 100 days
+    * Completely unrecorded days     : 463 days
+- Semantics: Zero values represent 'no recorded qualifying expense' in the raw ledger, NOT proven INR 0.00 spend.
+- Exact Exclusion Filter: Keep only transaction_type='EXPENSE' AND mapping_status NOT IN {'EXCLUDED_TRANSFER', 'EXCLUDED_INVESTMENT'}.
+- Exact Decimal Expense Total (tx == daily == weekly == monthly): 966,993.63 INR
+
+========================================================================================
+AUDIT 4: DATA LEAKAGE & SOURCE ISOLATION
+========================================================================================
+- Source attribution retained on all rows via 'source_dataset' (expense_data_1: 231 fcst rows; daily_household_transactions: 1999 fcst rows).
+- Time-series user timelines are strictly unmerged (D2 ends 2018-09-20; D1 starts 2021-11-21; 0 overlap).
+- Original category & subcategory labels preserved alongside canonical_category; no oversampling or pre-split feature selection applied.
+- Categorization Leakage Risk Finding: 2293 rows contain 1219 unique
+  lowercased descriptions (251 repeated strings across 1325 rows;
+  2 cross-label collisions: {'beer': {'Entertainment': 1, 'Dining & Takeout': 1}, 'water jar': {'Utilities': 1, 'Groceries': 2}}).
+- Mandatory Phase 5.3 Rule: Use description-grouped splitting (e.g. StratifiedGroupKFold on normalized_description)
+  or chronological holdout so repeated descriptions never appear in both train and test partitions.

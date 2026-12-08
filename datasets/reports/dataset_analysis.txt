@@ -1,0 +1,394 @@
+EXPENSE TRACKER - RAW DATASET ANALYSIS REPORT
+Generated at (local): 2026-12-07 10:47:17
+Source directory: C:\Users\ASUS\OneDrive\Desktop\ElevateIQ Projects\expense tracker\datasets\raw
+Original CSVs preserved unmodified (read-only inspection).
+
+========================================================================================
+1. TOTAL ROWS AND COLUMNS IN EACH CSV
+========================================================================================
+- expense_data_1.csv:
+  * File size      : 22,898 bytes
+  * Data rows      : 277 (excluding 1 header row)
+  * Total columns  : 11
+  * Row width check: {11: 277} (consistent=True)
+- Daily Household Transactions.csv:
+  * File size      : 189,954 bytes
+  * Data rows      : 2,461 (excluding 1 header row)
+  * Total columns  : 8
+  * Row width check: {8: 2461} (consistent=True)
+
+========================================================================================
+2. COLUMN NAMES AND INFERRED DATA TYPES
+========================================================================================
+
+[expense_data_1.csv] Raw Headers (11 columns):
+  Headers list: ['Date', 'Account', 'Category', 'Subcategory', 'Note', 'INR', 'Income/Expense', 'Note', 'Amount', 'Currency', 'Account']
+  WARNING - Duplicate column header names detected: {'Account': 2, 'Note': 2}
+  Index | Column Name        | Inferred Type                 | Unique | Samples
+  ------+--------------------+-------------------------------+--------+------------------------
+      0 | Date               | datetime                      |    240 | '3/2/2022 10:11', '3/1/2022 19:50', '3/1/2022 18:56'
+      1 | Account            | string / categorical          |      2 | 'CUB - online payment', 'Cash'
+      2 | Category           | string / categorical          |     13 | 'Food', 'Other', 'Transportation'
+      3 | Subcategory        | empty (all missing)           |      0 | 
+      4 | Note               | string / categorical          |    159 | 'Brownie', 'To lended people', 'Dinner'
+      5 | INR                | float / numeric               |    138 | '50', '300', '78'
+        -> numeric stats: min=3.00, max=10,000.00, mean=410.75, median=128.00
+      6 | Income/Expense     | string / categorical          |      2 | 'Expense', 'Income'
+      7 | Note               | empty (all missing)           |      0 | 
+      8 | Amount             | float / numeric               |    137 | '50', '300', '78'
+        -> numeric stats: min=3.00, max=10,000.00, mean=406.76, median=125.00
+      9 | Currency           | string / categorical          |      2 | 'INR', 'USD'
+     10 | Account            | float / numeric               |    137 | '50', '300', '78'
+        -> numeric stats: min=3.00, max=10,000.00, mean=406.76, median=125.00
+
+[Daily Household Transactions.csv] Raw Headers (8 columns):
+  Headers list: ['Date', 'Mode', 'Category', 'Subcategory', 'Note', 'Amount', 'Income/Expense', 'Currency']
+  Header uniqueness: All column names are unique.
+  Index | Column Name        | Inferred Type                 | Unique | Samples
+  ------+--------------------+-------------------------------+--------+------------------------
+      0 | Date               | datetime                      |   1611 | '20/09/2018 12:04:08', '20/09/2018 12:03:15', '19/09/2018'
+      1 | Mode               | string / categorical          |     12 | 'Cash', 'Saving Bank account 1', 'Credit Card'
+      2 | Category           | string / categorical          |     50 | 'Transportation', 'Food', 'subscription'
+      3 | Subcategory        | string / categorical          |     90 | 'Train', 'snacks', 'Netflix'
+      4 | Note               | string / categorical          |   1057 | '2 Place 5 to Place 0', 'Idli medu Vada mix 2 plates', '1 month subscription'
+      5 | Amount             | float / numeric               |    550 | '30', '60', '199'
+        -> numeric stats: min=2.00, max=250,000.00, mean=2,751.15, median=100.00
+      6 | Income/Expense     | string / categorical          |      3 | 'Expense', 'Transfer-Out', 'Income'
+      7 | Currency           | string / categorical          |      1 | 'INR'
+
+========================================================================================
+3. MISSING VALUES AND DUPLICATE RECORDS
+========================================================================================
+
+[expense_data_1.csv] Missing Values per Column (out of 277 rows):
+  * [0] Date              :    0 missing (0.00%)
+  * [1] Account           :    0 missing (0.00%)
+  * [2] Category          :    0 missing (0.00%)
+  * [3] Subcategory       :  277 missing (100.00%)
+  * [4] Note              :    4 missing (1.44%)
+  * [5] INR               :    0 missing (0.00%)
+  * [6] Income/Expense    :    0 missing (0.00%)
+  * [7] Note              :  277 missing (100.00%)
+  * [8] Amount            :    0 missing (0.00%)
+  * [9] Currency          :    0 missing (0.00%)
+  * [10] Account           :    0 missing (0.00%)
+  Duplicate Analysis:
+  * Exact full-row duplicates      : 0 extra duplicate rows across 0 duplicate groups
+  * Semantic key duplicates        : 0 extra duplicate rows across 0 groups (Date, Category, Subcategory, Note, Amount, Type)
+
+[Daily Household Transactions.csv] Missing Values per Column (out of 2461 rows):
+  * [0] Date              :    0 missing (0.00%)
+  * [1] Mode              :    0 missing (0.00%)
+  * [2] Category          :    0 missing (0.00%)
+  * [3] Subcategory       :  635 missing (25.80%)
+  * [4] Note              :  521 missing (21.17%)
+  * [5] Amount            :    0 missing (0.00%)
+  * [6] Income/Expense    :    0 missing (0.00%)
+  * [7] Currency          :    0 missing (0.00%)
+  Duplicate Analysis:
+  * Exact full-row duplicates      : 9 extra duplicate rows across 9 duplicate groups
+  * Semantic key duplicates        : 9 extra duplicate rows across 9 groups (Date, Category, Subcategory, Note, Amount, Type)
+
+========================================================================================
+4. UNIQUE CATEGORIES AND CATEGORY DISTRIBUTION
+========================================================================================
+
+[expense_data_1.csv] Unique Categories: 13
+  Category                  | Count |   Share | Types Breakdown
+  --------------------------+-------+---------+---------------------------
+  Food                      |   156 |  56.32% | Expense:156
+  Other                     |    60 |  21.66% | Income:38, Expense:22
+  Transportation            |    31 |  11.19% | Expense:31
+  Apparel                   |     7 |   2.53% | Expense:7
+  Household                 |     6 |   2.17% | Expense:6
+  Allowance                 |     6 |   2.17% | Income:6
+  Social Life               |     5 |   1.81% | Expense:5
+  Education                 |     1 |   0.36% | Expense:1
+  Salary                    |     1 |   0.36% | Income:1
+  Self-development          |     1 |   0.36% | Expense:1
+  Beauty                    |     1 |   0.36% | Expense:1
+  Gift                      |     1 |   0.36% | Expense:1
+  Petty cash                |     1 |   0.36% | Income:1
+  Unique (Category -> Subcategory) pairs: 0
+
+[Daily Household Transactions.csv] Unique Categories: 50
+  Category                  | Count |   Share | Types Breakdown
+  --------------------------+-------+---------+---------------------------
+  Food                      |   907 |  36.85% | Expense:907
+  Transportation            |   307 |  12.47% | Expense:307
+  Household                 |   176 |   7.15% | Expense:176
+  subscription              |   143 |   5.81% | Expense:143
+  Other                     |   126 |   5.12% | Expense:114, Income:12
+  Investment                |   103 |   4.19% | Expense:103
+  Health                    |    94 |   3.82% | Expense:94
+  Family                    |    71 |   2.89% | Expense:71
+  Apparel                   |    47 |   1.91% | Expense:47
+  Recurring Deposit         |    47 |   1.91% | Transfer-Out:25, Expense:22
+  Salary                    |    43 |   1.75% | Income:43
+  Money transfer            |    43 |   1.75% | Expense:43
+  Gift                      |    30 |   1.22% | Expense:30
+  Public Provident Fund     |    29 |   1.18% | Transfer-Out:21, Expense:8
+  Equity Mutual Fund E      |    22 |   0.89% | Transfer-Out:22
+  Beauty                    |    22 |   0.89% | Expense:22
+  Gpay Reward               |    21 |   0.85% | Income:21
+  Education                 |    18 |   0.73% | Expense:18
+  Saving Bank account 1     |    17 |   0.69% | Transfer-Out:17
+  maid                      |    17 |   0.69% | Expense:17
+  Festivals                 |    16 |   0.65% | Expense:16
+  Equity Mutual Fund A      |    14 |   0.57% | Transfer-Out:14
+  Equity Mutual Fund F      |    13 |   0.53% | Transfer-Out:13
+  Dividend earned on Shares |    12 |   0.49% | Income:12
+  Interest                  |    12 |   0.49% | Income:12
+  Culture                   |    11 |   0.45% | Expense:11
+  Small Cap fund 2          |    10 |   0.41% | Transfer-Out:10
+  Small cap fund 1          |    10 |   0.41% | Transfer-Out:10
+  Share Market              |     8 |   0.33% | Transfer-Out:8
+  Life Insurance            |     7 |   0.28% | Transfer-Out:7
+  Maturity amount           |     7 |   0.28% | Income:7
+  Petty cash                |     6 |   0.24% | Income:6
+  Equity Mutual Fund C      |     6 |   0.24% | Transfer-Out:6
+  Bonus                     |     6 |   0.24% | Income:6
+  Tourism                   |     5 |   0.20% | Expense:5
+  Grooming                  |     4 |   0.16% | Expense:4
+  Rent                      |     4 |   0.16% | Expense:4
+  Cook                      |     4 |   0.16% | Expense:4
+  Saving Bank account 2     |     3 |   0.12% | Transfer-Out:3
+  water (jar /tanker)       |     3 |   0.12% | Expense:3
+  Tax refund                |     2 |   0.08% | Income:2
+  Self-development          |     2 |   0.08% | Expense:2
+  Amazon pay cashback       |     2 |   0.08% | Income:2
+  scrap                     |     2 |   0.08% | Income:2
+  Documents                 |     2 |   0.08% | Expense:2
+  Fixed Deposit             |     2 |   0.08% | Transfer-Out:2
+  garbage disposal          |     2 |   0.08% | Expense:2
+  Social Life               |     1 |   0.04% | Expense:1
+  Equity Mutual Fund D      |     1 |   0.04% | Transfer-Out:1
+  Equity Mutual Fund B      |     1 |   0.04% | Transfer-Out:1
+  Unique (Category -> Subcategory) pairs: 91
+  Top 15 Category -> Subcategory pairs:
+    - Food -> Milk: 162
+    - Transportation -> auto: 142
+    - Food -> snacks: 115
+    - Food -> Grocery: 113
+    - Household -> Kirana: 83
+    - Food -> Lunch: 68
+    - subscription -> Mobile Service Provider: 66
+    - Investment -> Mutual fund: 66
+    - Health -> Medicine: 61
+    - Transportation -> Train: 55
+    - Food -> Dinner: 55
+    - Family -> Pocket money: 49
+    - Food -> Tea: 43
+    - Food -> Ice cream: 36
+    - Food -> breakfast: 29
+
+========================================================================================
+5. DATE RANGES AND CURRENCY INFORMATION
+========================================================================================
+
+[expense_data_1.csv]
+  * Parsed timestamps    : 277/277 (unparsed: 0)
+  * Observed date formats: {'%m/%d/%Y %H:%M': 277}
+  * Earliest date        : 2021-11-21 13:30:00
+  * Latest date          : 2022-03-02 10:11:00
+  * Calendar span        : 102 days
+  * Active days (>=1 tx) : 87 days
+  * Zero-tx gap days     : 15 days (14.71% of span)
+  * Currency distribution: {'INR': 276, 'USD': 1}
+
+[Daily Household Transactions.csv]
+  * Parsed timestamps    : 2461/2461 (unparsed: 0)
+  * Observed date formats: {'%d/%m/%Y %H:%M:%S': 1303, '%d/%m/%Y': 1158}
+  * Earliest date        : 2015-01-01 00:00:00
+  * Latest date          : 2018-09-20 12:04:08
+  * Calendar span        : 1359 days
+  * Active days (>=1 tx) : 896 days
+  * Zero-tx gap days     : 463 days (34.07% of span)
+  * Currency distribution: {'INR': 2461}
+
+  [Note on expense_data_1.csv multi-currency]:
+  * Non-INR records count: 1
+    - Date=12/8/2021 14:15, Note='5 star', Amount=15 USD, Converted INR column=1120.72
+
+========================================================================================
+6. DESCRIPTION QUALITY AND TRANSACTION TYPE DISTRIBUTION
+========================================================================================
+
+[expense_data_1.csv]
+  Transaction Type Distribution:
+  * Expense        :   231 rows ( 83.39%), sum=   57,918.28
+  * Income         :    46 rows ( 16.61%), sum=   54,754.00
+  Description (Note & Subcategory) Quality:
+  * Non-empty primary Note          : 273/277 (98.56%)
+  * Combined (Note OR Subcategory)  : 273/277 (98.56%)
+  * Unique case-insensitive Notes   : 159 (58.24% of non-empty)
+  * Single-word / <=3-char Notes    : 101/273 (37.00%)
+  * Note char length (min/med/mean/max): 3 / 9.0 / 11.4 / 43
+  * Note word count  (min/med/mean/max): 1 / 2.0 / 2.2 / 8
+
+[Daily Household Transactions.csv]
+  Transaction Type Distribution:
+  * Expense        :  2176 rows ( 88.42%), sum=1,957,390.53
+  * Transfer-Out   :   160 rows (  6.50%), sum=1,770,780.90
+  * Income         :   125 rows (  5.08%), sum=3,042,397.35
+  Description (Note & Subcategory) Quality:
+  * Non-empty primary Note          : 1940/2461 (78.83%)
+  * Combined (Note OR Subcategory)  : 2203/2461 (89.52%)
+  * Unique case-insensitive Notes   : 1044 (53.81% of non-empty)
+  * Single-word / <=3-char Notes    : 240/1940 (12.37%)
+  * Note char length (min/med/mean/max): 1 / 15.0 / 17.9 / 86
+  * Note word count  (min/med/mean/max): 1 / 3.0 / 3.4 / 19
+
+  Qualitative observations on text descriptions:
+  * expense_data_1.csv: Very short informal student/personal notes (e.g. 'Brownie', 'Dinner', 'From dad', 'Auto to laxmi mills').
+  * Daily Household Transactions.csv: Richer mixed structured/masked descriptions (e.g. '2 Place 5 to Place 0', 'Permanent Residence - Tata Play recharge', 'Idli medu Vada mix 2 plates'). Note that locations are already anonymized ('Place 0'..'Place 5', 'Permanent Residence').
+
+========================================================================================
+7. COMPATIBILITY BETWEEN BOTH DATASETS
+========================================================================================
+  Dimension              | Assessment
+  -----------------------+---------------------------------------------------------------
+  Schema alignment       | INCOMPATIBLE RAW: 11 cols (dup Note/Account, INR+Amount) vs 8 cols (Mode, Amount)
+  Date format            | CONFLICTING: M/D/Y (US) in expense_data_1 vs D/M/Y (IN) in Daily Household
+  Temporal overlap       | NO temporal overlap (Daily Household Transactions.csv ends 2018-09-20, expense_data_1.csv starts 2021-11-21 -> 1158 days apart)
+  Transaction types      | PARTIAL: expense_data_1={Income, Expense} vs Daily Household={Income, Expense, Transfer-Out}
+  Category overlap       | Exact=12 ['Apparel', 'Beauty', 'Education', 'Food', 'Gift', 'Household', 'Other', 'Petty cash', 'Salary', 'Self-development', 'Social Life', 'Transportation']; Case-insensitive=12
+  Categories only in D1  | ['Allowance']
+  Categories only in D2  | 38 unique categories (includes investments, subscriptions, domestic help, accounts)
+  Currency alignment     | Compatible after normalization: 99.6% INR in D1 (use 'INR' col) and 100% INR in D2
+  User identity boundary | DISTINCT USERS: Different payment modes, geographies/anonymization, and time eras
+
+========================================================================================
+8. CATEGORY MAPPING RECOMMENDATIONS (TO CANONICAL TAXONOMY)
+========================================================================================
+  Target Canonical Taxonomy (10 classes): Housing & Rent, Groceries, Dining & Takeout, Utilities, Transportation, Healthcare, Entertainment, Shopping & Retail, Income / Salary, Other / Miscellaneous
+
+  * [Both] Food
+      -> Target: Dining & Takeout OR Groceries (split via Subcategory/Note)
+      -> Rule  : Requires rule/keyword split: Grocery/Milk/Eggs/Atta/Kirana -> Groceries; Lunch/Dinner/Snacks/Pizza/Tea/Ice cream -> Dining & Takeout
+  * [Both] Transportation
+      -> Target: Transportation
+      -> Rule  : Direct 1:1 match (Train, Metro, auto, Fuel)
+  * [Both] Household
+      -> Target: Housing & Rent / Utilities / Groceries (split via Note/Subcategory)
+      -> Rule  : Inspect Note/Subcategory: Kirana/supplies -> Groceries or Shopping & Retail; rent/maintenance -> Housing & Rent
+  * [Both] Apparel
+      -> Target: Shopping & Retail
+      -> Rule  : Clothing, footwear, accessories
+  * [Both] Beauty
+      -> Target: Shopping & Retail (or Healthcare)
+      -> Rule  : Cosmetics, personal care, salon
+  * [Both] Education
+      -> Target: Other / Miscellaneous (or custom Education category)
+      -> Rule  : Books, courses, stationery, tuition
+  * [Both] Salary
+      -> Target: Income / Salary
+      -> Rule  : Primary salary/paycheck income
+  * [Both] Gift
+      -> Target: Shopping & Retail (Expense) / Other / Miscellaneous
+      -> Rule  : Gifts purchased/given
+  * [Both] Other
+      -> Target: Other / Miscellaneous
+      -> Rule  : Mixed bucket (lending, misc fees, subscriptions); inspect Note before mapping
+  * [Both] Social Life
+      -> Target: Entertainment
+      -> Rule  : Outings, social gatherings, events
+  * [Both] Self-development
+      -> Target: Other / Miscellaneous (or Education)
+      -> Rule  : Skill training, books
+  * [Both] Petty cash
+      -> Target: Income / Salary or Other / Miscellaneous
+      -> Rule  : Tagged Income in both datasets; cash float/adjustments
+  * [expense_data_1] Allowance
+      -> Target: Income / Salary (or Other / Miscellaneous)
+      -> Rule  : Tagged Income (6 rows); pocket money / family allowance
+  * [Daily Household] subscription
+      -> Target: Utilities OR Entertainment (split via Subcategory/Note)
+      -> Rule  : Mobile Service Provider/broadband -> Utilities; Netflix/Tata Sky -> Entertainment
+  * [Daily Household] Health
+      -> Target: Healthcare
+      -> Rule  : Direct match (Medicine, doctor, pharmacy)
+  * [Daily Household] Family
+      -> Target: Other / Miscellaneous (or Housing & Rent / Groceries)
+      -> Rule  : Pocket money / family support
+  * [Daily Household] Festivals
+      -> Target: Entertainment or Other / Miscellaneous
+      -> Rule  : Festival items (e.g., Ganesh Pujan)
+  * [Daily Household] Culture
+      -> Target: Entertainment
+      -> Rule  : Cultural events & activities
+  * [Daily Household] Tourism
+      -> Target: Entertainment
+      -> Rule  : Trips, vacations, sightseeing
+  * [Daily Household] Cook / maid
+      -> Target: Housing & Rent or Other / Miscellaneous
+      -> Rule  : Observed separately as 'Cook' (4) and 'maid' (17); domestic help expenses
+  * [Daily Household] Rent / water (jar /tanker) / garbage disposal
+      -> Target: Housing & Rent / Utilities
+      -> Rule  : 'Rent' -> Housing & Rent; 'water (jar /tanker)' & 'garbage disposal' -> Utilities
+  * [Daily Household] Grooming
+      -> Target: Shopping & Retail
+      -> Rule  : Personal grooming & haircut
+  * [Daily Household] Documents
+      -> Target: Other / Miscellaneous
+      -> Rule  : Official paperwork / administrative fees
+  * [Daily Household] Gpay Reward / Dividend earned on Shares / Interest / Maturity amount / Bonus / Tax refund / Amazon pay cashback / scrap
+      -> Target: Income / Salary (or Other / Miscellaneous Income)
+      -> Rule  : All observed as Income rows in Daily Household Transactions.csv
+  * [Daily Household] Investment / Recurring Deposit / Public Provident Fund / Equity Mutual Fund A..F / Small Cap fund 1..2 / Share Market / Life Insurance / Fixed Deposit
+      -> Target: EXCLUDE from Expense spending OR map to Savings/Investments
+      -> Rule  : CRITICAL: Tagged Transfer-Out (or Expense in older logs); exclude from consumption spending forecasts/budgets
+  * [Daily Household] Money transfer / Saving Bank account 1 / Saving Bank account 2
+      -> Target: EXCLUDE (Internal Account Transfer)
+      -> Rule  : Internal bank/wallet movements; excluding prevents double-counting expenses
+
+========================================================================================
+9. IS COMBINING THE DATASETS SAFE?
+========================================================================================
+  VERDICT: DO NOT blindly concatenate the raw CSVs.
+
+  A) Raw Concatenation: UNSAFE
+     1. Duplicate column headers ('Note', 'Account') in expense_data_1.csv break naive CSV/Pandas merges.
+     2. Mixed MDY vs DMY date strings will silently corrupt dates (e.g., 3/2/2022 = Mar 2 in D1 vs Feb 3 in D2).
+     3. 'Transfer-Out' rows in Daily Household Transactions.csv represent savings/account transfers, not expenses.
+
+  B) Module 1 (Transaction Categorization - NLP Classifier): CONDITIONALLY SAFE AFTER ETL NORMALIZATION
+     - Safe ONLY if each CSV goes through its own ingestion pipeline first (per docs/ai/dataset-strategy.md):
+       * Parse dates with dataset-specific format (MDY for D1, DMY for D2).
+       * Normalize D1 to INR using the 'INR' column and drop duplicate/empty columns.
+       * Map both to the Canonical Taxonomy and exclude/separate 'Transfer-Out' internal movements.
+       * Combine 'Category'/'Subcategory' + 'Note' consistently with a 'source_dataset' tag and stratified split.
+     - Caution: Combined total is still modest (~2,738 rows before transfer filtering) and heavily skewed toward Food.
+
+  C) Module 2 (Expense Forecasting) & Module 4 (Anomaly Detection): STRICTLY UNSAFE TO MERGE INTO ONE SERIES
+     - Violates docs/ai/dataset-strategy.md User Identity Boundary.
+     - The two datasets come from different users, different income/spend scales, and separate time periods
+       (NO temporal overlap (Daily Household Transactions.csv ends 2018-09-20, expense_data_1.csv starts 2021-11-21 -> 1158 days apart)). Merging them produces artificial regime shifts and invalid lag/rolling features.
+     - Time-series models and anomaly baselines must keep user_id strictly isolated (train/evaluate per-user series).
+
+========================================================================================
+10. SUITABILITY FOR TRANSACTION CATEGORIZATION & EXPENSE FORECASTING
+========================================================================================
+  A) Transaction Categorization (Module 1):
+     - Daily Household Transactions.csv (2,461 rows): MODERATELY SUITABLE as an Indian-domain baseline.
+       * Strengths: Has both Subcategory (91 Category->Subcategory pairs) and Note; 2203/2461 rows have descriptive text.
+       * Limitations:
+         - Severe class imbalance: Food=907 (36.85%), while 22/50 categories have <10 rows (3 have only 1 row -> cannot stratify/split cleanly without merging into canonical classes).
+         - Anonymized location placeholders ('Place 0', 'Place 2') reduce real-world merchant generalizability.
+         - Broad 'Food' umbrella conflates 'Groceries' (Grocery, Milk) and 'Dining & Takeout' (Lunch, Dinner, snacks).
+     - expense_data_1.csv (277 rows): LOW STANDALONE SUITABILITY / SUPPLEMENTARY ONLY.
+       * 277 rows total; 10/13 categories have <10 rows (6 have only 1 sample each); Food=56.32% and Other=21.66%.
+       * Useful primarily as a secondary/validation sample after canonical mapping.
+     - Recommendation for Module 1: Map categories into the 10-class Canonical Taxonomy (or merge rare classes),
+       and supplement with a larger public dataset (e.g. mitulshah/transaction-categorization per dataset-strategy.md)
+       before claiming production-grade merchant generalization.
+
+  B) Expense Forecasting (Module 2):
+     - Daily Household Transactions.csv: MODERATELY SUITABLE FOR PROTOTYPING (1 user series).
+       * Spans 1359 calendar days with 896 active days (463 zero-spend gap days).
+       * Exceeds cold-start minimum (>=30 tx, >=14 active days), enabling chronological 70/15/15 split & lag/rolling features
+         AFTER filtering to Expense rows (2176 rows, excluding 160 Transfer-Out rows) and infilling zero-spend calendar days.
+     - expense_data_1.csv: LIMITED SUITABILITY FOR ML FORECASTING.
+       * Only 102 calendar days (87 active days, 231 expense rows).
+       * A 70/15/15 chronological split leaves ~15.3 days in validation and ~15.3 days in test — too small for
+         30-day lag/rolling window stability or reliable XGBoost seasonal generalization (better suited for moving-average/cold-start testing).

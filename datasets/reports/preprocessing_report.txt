@@ -1,0 +1,170 @@
+EXPENSE TRACKER - PHASE 5.2 PREPROCESSING & QUALITY VALIDATION REPORT
+Canonical Taxonomy Source: docs/ai/dataset-strategy.md
+Original raw CSVs preserved unmodified.
+
+========================================================================================
+1. INPUT AND OUTPUT RECORD COUNTS
+========================================================================================
+- expense_data_1 (expense_data_1.csv):
+  * Raw rows read                  : 277
+  * Exact duplicates removed       : 0
+  * Cleaned records written        : 277
+  * Raw columns -> Cleaned columns : 11 -> 9
+  * Dropped empty columns          : ['Subcategory (col 3)', 'Note_dup (col 7)']
+  * Duplicate headers resolved     : ['Note (col 4 kept, col 7 dropped)', 'Account (col 1 kept, col 10 dropped as redundant amount mirror)']
+
+- daily_household_transactions (Daily Household Transactions.csv):
+  * Raw rows read                  : 2461
+  * Exact duplicates removed       : 9
+  * Cleaned records written        : 2452
+
+- Processed Output Datasets:
+  * datasets/processed/expense_analysis_data.csv : 2729 rows
+  * datasets/processed/categorization_data.csv   : 2293 rows
+  * datasets/processed/forecasting_data.csv      : 2230 rows (isolated by source_dataset)
+  * datasets/processed/unmapped_review.csv       : 56 rows
+  * datasets/processed/forecasting_daily_d2.csv  : 1359 daily rows
+  * datasets/processed/forecasting_weekly_d2.csv : 195 weekly rows
+  * datasets/processed/forecasting_monthly_d2.csv: 45 monthly rows
+
+========================================================================================
+2. MISSING VALUES & DUPLICATE HANDLING
+========================================================================================
+- expense_data_1:
+  * Missing primary Note           : 4 rows (excluded from categorization_data.csv, kept in expense_analysis & forecasting)
+  * Exact duplicates               : 0
+- daily_household_transactions:
+  * Missing Note (deduplicated)    : 512 rows
+  * Missing Subcategory (deduped)  : 629 rows
+  * Missing BOTH Note & Subcategory: 252 rows (excluded from categorization_data.csv)
+  * Exact duplicates removed (9 rows):
+    - ('1/12/2017', 'Saving Bank account 1', 'Recurring Deposit', '', '', '1000', 'Transfer-Out', 'INR')
+    - ('1/11/2017', 'Saving Bank account 1', 'Recurring Deposit', '', '', '1000', 'Transfer-Out', 'INR')
+    - ('1/10/2017', 'Saving Bank account 1', 'Recurring Deposit', '', '', '1000', 'Transfer-Out', 'INR')
+    - ('1/9/2017', 'Saving Bank account 1', 'Recurring Deposit', '', '', '1000', 'Transfer-Out', 'INR')
+    - ('1/8/2017', 'Saving Bank account 1', 'Recurring Deposit', '', '', '1000', 'Transfer-Out', 'INR')
+    - ('1/7/2017', 'Saving Bank account 1', 'Recurring Deposit', '', '', '1000', 'Transfer-Out', 'INR')
+    - ('12/5/2017', 'Cash', 'Food', 'Tea', '', '10', 'Expense', 'INR')
+    - ('10/11/2016', 'Saving Bank account 1', 'Investment', 'Mutual fund', '', '1000', 'Expense', 'INR')
+    - ('10/10/2016', 'Saving Bank account 1', 'Investment', 'Mutual fund', '', '1000', 'Expense', 'INR')
+
+========================================================================================
+3. DATE RANGES & CURRENCY DISTRIBUTION
+========================================================================================
+- expense_data_1:
+  * Date range           : 2021-11-21 to 2022-03-02
+  * Normalized currency  : {'INR': 277}
+  * Original currencies  : {'INR': 276, 'USD': 1}
+- daily_household_transactions:
+  * Date range           : 2015-01-01 to 2018-09-20
+  * Normalized currency  : {'INR': 2452}
+  * Original currencies  : {'INR': 2452}
+  * Note: 1 USD record in expense_data_1 ($15.00 USD) converted using verified INR column (1120.72 INR).
+
+========================================================================================
+4. CANONICAL CATEGORY MAPPING SUMMARY
+========================================================================================
+  Canonical Category Counts in categorization_data.csv:
+  * Dining & Takeout        :   585 (25.51%)
+  * Groceries               :   553 (24.12%)
+  * Transportation          :   339 (14.78%)
+  * Shopping & Retail       :   220 (9.59%)
+  * Other / Miscellaneous   :   186 (8.11%)
+  * Income / Salary         :   115 (5.02%)
+  * Entertainment           :   105 (4.58%)
+  * Healthcare              :    96 (4.19%)
+  * Utilities               :    88 (3.84%)
+  * Housing & Rent          :     6 (0.26%)
+
+  Mapping Status Breakdown Across Cleaned Ledger (expense_analysis_data.csv):
+  * daily_household_transactions | EXCLUDED_INVESTMENT : 131
+  * daily_household_transactions | EXCLUDED_TRANSFER   : 197
+  * daily_household_transactions | MAPPED              : 2085
+  * daily_household_transactions | UNMAPPED            : 39
+  * expense_data_1               | MAPPED              : 260
+  * expense_data_1               | UNMAPPED            : 17
+
+========================================================================================
+5. UNMAPPED LABELS RECORDED FOR MANUAL REVIEW (unmapped_review.csv)
+========================================================================================
+  * [daily_household_transactions] Education (sub=Stationary): 17 rows -> Domain category 'Education' outside 10-class canonical taxonomy; preserved for manual review
+  * [daily_household_transactions] subscription (sub=Edtech Course): 14 rows -> Subscription 'Edtech Course' is educational rather than Utility/Entertainment; flagged for review
+  * [expense_data_1] Food (sub=N/A): 3 rows -> Ambiguous Food note ('Water') without Dining/Grocery cue; flagged for manual review
+  * [expense_data_1] Food (sub=N/A): 2 rows -> Ambiguous Food note ('') without Dining/Grocery cue; flagged for manual review
+  * [daily_household_transactions] Self-development (sub=N/A): 2 rows -> Domain category 'Self-development' outside 10-class canonical taxonomy; preserved for manual review
+  * [daily_household_transactions] scrap (sub=N/A): 2 rows -> Rare salvage/scrap income ('scrap') flagged for manual review
+  * [daily_household_transactions] Family (sub=exam fee): 2 rows -> Family 'exam fee' is Education-domain; flagged for manual review
+  * [expense_data_1] Household (sub=N/A): 1 rows -> Ambiguous Household item (sub='', note='') flagged for manual review
+  * [expense_data_1] Household (sub=N/A): 1 rows -> Ambiguous Household item (sub='', note='Stuffs') flagged for manual review
+  * [expense_data_1] Food (sub=N/A): 1 rows -> Ambiguous Food note ('To kumara') without Dining/Grocery cue; flagged for manual review
+  * [expense_data_1] Food (sub=N/A): 1 rows -> Ambiguous Food note ('Cycle gap') without Dining/Grocery cue; flagged for manual review
+  * [expense_data_1] Food (sub=N/A): 1 rows -> Ambiguous Food note ('Sent to vicky') without Dining/Grocery cue; flagged for manual review
+  * [expense_data_1] Food (sub=N/A): 1 rows -> Ambiguous Food note ('Jan 2nd with shakur and barath') without Dining/Grocery cue; flagged for manual review
+  * [expense_data_1] Education (sub=N/A): 1 rows -> Domain category 'Education' outside 10-class canonical taxonomy; preserved for manual review
+  * [expense_data_1] Food (sub=N/A): 1 rows -> Ambiguous Food note ('Sent to preethi') without Dining/Grocery cue; flagged for manual review
+  * [expense_data_1] Food (sub=N/A): 1 rows -> Ambiguous Food note ('To barath') without Dining/Grocery cue; flagged for manual review
+  * [expense_data_1] Self-development (sub=N/A): 1 rows -> Domain category 'Self-development' outside 10-class canonical taxonomy; preserved for manual review
+  * [expense_data_1] Food (sub=N/A): 1 rows -> Ambiguous Food note ('To rahul') without Dining/Grocery cue; flagged for manual review
+  * [expense_data_1] Food (sub=N/A): 1 rows -> Ambiguous Food note ('Shopping') without Dining/Grocery cue; flagged for manual review
+  * [daily_household_transactions] Education (sub=School supplies): 1 rows -> Domain category 'Education' outside 10-class canonical taxonomy; preserved for manual review
+  * [daily_household_transactions] Food (sub=N/A): 1 rows -> Ambiguous Food note ('Temple Prasad') without Dining/Grocery cue; flagged for manual review
+
+========================================================================================
+6. EXCLUDED RECORDS & REASONS
+========================================================================================
+  A) Excluded from categorization_data.csv:
+     * daily_household_transactions:EXCLUDED_INVESTMENT: 102 rows
+     * daily_household_transactions:EXCLUDED_TRANSFER: 27 rows
+     * daily_household_transactions:UNMAPPED        : 37 rows
+     * daily_household_transactions:missing_description: 252 rows
+     * expense_data_1:UNMAPPED                      : 14 rows
+     * expense_data_1:missing_description           : 4 rows
+  B) Excluded from forecasting_data.csv (expense forecasting):
+     * daily_household_transactions:EXCLUDED_INVESTMENT: 131 rows (sum=381,858.00 INR)
+     * daily_household_transactions:EXCLUDED_TRANSFER: 43 rows (sum=606,528.90 INR)
+     * daily_household_transactions:INCOME          : 125 rows (sum=3,042,397.35 INR)
+     * daily_household_transactions:TRANSFER_OUT    : 154 rows (sum=1,764,780.90 INR)
+     * expense_data_1:INCOME                        : 46 rows (sum=54,754.00 INR)
+
+========================================================================================
+7. FORECASTING CALENDAR PREPARATION & ZERO-DAY SEMANTICS (Daily Household Transactions)
+========================================================================================
+  * Continuous daily range             : 2015-01-01 to 2018-09-20
+  * Total calendar days                : 1359
+  * Days with qualifying expenses (>=1): 796
+  * Days with zero qualifying expenses : 563
+    - With other non-expense activity  : 100 days (Income / Transfer-Out / Investment logged)
+    - With zero recorded rows at all   : 463 days
+  * Weekly buckets generated           : 195
+  * Monthly buckets generated          : 45
+  * Total consumption expense (INR)    : 966,993.63
+  * Zero-Day Semantics & Documented Assumptions:
+    1. Two independent user histories are NEVER merged in forecasting_data.csv (partitioned by source_dataset).
+    2. Exact qualifying expense filter: transaction_type == 'EXPENSE' AND mapping_status NOT IN
+       {'EXCLUDED_TRANSFER', 'EXCLUDED_INVESTMENT'}. This removes Transfer-Out, 'Money transfer',
+       'Saving Bank account 1/2', 'Investment', 'Recurring Deposit', 'Public Provident Fund', etc.
+    3. Zero values (563/1359 days = 41.43%) represent 'NO RECORDED QUALIFYING EXPENSE'
+       rather than confirmed INR 0.00 real-world spending, because a manual personal ledger cannot prove
+       absence of unlogged cash purchases on days with no entries.
+
+========================================================================================
+8. ROW RECONCILIATION & DATA LEAKAGE AUDIT
+========================================================================================
+  * expense_data_1               | raw=277 | dup_rm=0 | dedup=277 | miss_desc=4 | usable=273 | excl_type=0 | excl_map=0 | unmapped=14 | final_cat=259 (inc=46, exp=213) | ok=true
+  * daily_household_transactions | raw=2461 | dup_rm=9 | dedup=2452 | miss_desc=252 | usable=2200 | excl_type=11 | excl_map=118 | unmapped=37 | final_cat=2034 (inc=99, exp=1935) | ok=true
+  * TOTAL                        | raw=2738 | dup_rm=9 | dedup=2729 | miss_desc=256 | usable=2473 | excl_type=11 | excl_map=118 | unmapped=51 | final_cat=2293 (inc=145, exp=2148) | ok=true
+  * Description repetition check: 2293 categorization rows contain 1219 unique lowercased descriptions (251 repeated strings across 1325 rows).
+  * Cross-label collisions on identical description: 2 -> {'beer': {'Entertainment': 1, 'Dining & Takeout': 1}, 'water jar': {'Utilities': 1, 'Groceries': 2}}
+  * Phase 5.3 Leakage Control Requirement: MUST use grouped/deduplicated or chronological splitting
+    (e.g., StratifiedGroupKFold grouped by normalized description) rather than naive row-level random split.
+
+========================================================================================
+9. FINAL DATASET SUITABILITY VERDICT
+========================================================================================
+  * categorization_data.csv (2293 labeled text rows):
+    Cleanly mapped into the 10-class Canonical Taxonomy without fabricating labels or oversampling prior to splits.
+    Includes INCOME rows mapped to 'Income / Salary' and 'Other / Miscellaneous' intentionally.
+    Ready for Phase 5.3 TF-IDF + Logistic Regression baseline training & grouped/chronological evaluation.
+  * forecasting_daily_d2.csv (1359 days) / weekly (195) / monthly (45):
+    Ready for Phase 5.4 single-user XGBoost time-series forecasting with strict chronological 70/15/15 split.
+    expense_data_1 remains isolated (102 calendar days) for cold-start / fallback validation only.
