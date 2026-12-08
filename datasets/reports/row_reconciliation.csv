@@ -1,0 +1,4 @@
+source_dataset,original_input_rows,exact_duplicates_removed,deduplicated_rows,rows_with_missing_descriptions,rows_with_usable_descriptions,excluded_by_transaction_type,excluded_by_category_mapping,excluded_as_unmapped,excluded_for_other_reasons,final_categorization_rows,categorization_income_rows,categorization_expense_rows,reconciliation_check_passed
+expense_data_1,277,0,277,4,273,0,0,14,0,259,46,213,true
+daily_household_transactions,2461,9,2452,252,2200,11,118,37,0,2034,99,1935,true
+TOTAL,2738,9,2729,256,2473,11,118,51,0,2293,145,2148,true

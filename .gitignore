@@ -157,6 +157,7 @@ ai-service/models/*.h5
 ai-service/models/*.weights.h5
 *.pkl
 *.joblib
+!ai-service/models/categorization_pipeline.joblib
 *.pt
 *.pth
 *.bin
@@ -168,6 +169,8 @@ ai-service/data/raw/
 ai-service/data/processed/
 data/raw/
 data/processed/
+datasets/raw/
+datasets/processed/
 *.csv.gz
 *.parquet
 *.arrow
