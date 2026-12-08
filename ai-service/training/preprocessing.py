@@ -24,7 +24,80 @@ CANONICAL_CATEGORIES = [
     "Utilities",
 ]
 
+# Verified mapping from 10-class ML Canonical Taxonomy to PostgreSQL V2__seed_system_categories.sql
+CANONICAL_TO_BACKEND_MAP = {
+    "Housing & Rent": {"EXPENSE": "Housing & Rent"},
+    "Groceries": {"EXPENSE": "Groceries"},
+    "Dining & Takeout": {"EXPENSE": "Dining & Food"},
+    "Utilities": {"EXPENSE": "Utilities"},
+    "Transportation": {"EXPENSE": "Transportation"},
+    "Healthcare": {"EXPENSE": "Healthcare"},
+    "Entertainment": {"EXPENSE": "Entertainment"},
+    "Shopping & Retail": {"EXPENSE": "Shopping & Retail"},
+    "Income / Salary": {"INCOME": "Salary"},
+    "Other / Miscellaneous": {"EXPENSE": "Other Expense", "INCOME": "Other Income"},
+}
+
 DEFAULT_RANDOM_SEED = 42
+
+
+def resolve_backend_category(
+    canonical_category: str,
+    transaction_type: str | None = None,
+) -> dict[str, object]:
+    """
+    Maps a canonical ML category to a verified V2__seed_system_categories.sql entry,
+    enforcing EXPENSE vs INCOME compatibility.
+    """
+    if canonical_category == "Uncategorized":
+        return {
+            "canonical_category": "Uncategorized",
+            "backend_category_name": None,
+            "backend_category_type": None,
+            "type_compatible": False,
+            "requires_confirmation": True,
+            "reason": "Model abstained; user must choose a category.",
+        }
+
+    if canonical_category not in CANONICAL_TO_BACKEND_MAP:
+        raise ValueError(f"Unknown canonical category outside approved taxonomy: {canonical_category!r}")
+
+    allowed_by_type = CANONICAL_TO_BACKEND_MAP[canonical_category]
+    norm_type = transaction_type.strip().upper() if isinstance(transaction_type, str) and transaction_type.strip() else None
+
+    if norm_type is not None:
+        if norm_type in allowed_by_type:
+            return {
+                "canonical_category": canonical_category,
+                "backend_category_name": allowed_by_type[norm_type],
+                "backend_category_type": norm_type,
+                "type_compatible": True,
+                "requires_confirmation": False,
+                "reason": "Canonical category matches transaction type.",
+            }
+        # Incompatible transaction type (e.g. EXPENSE -> Income / Salary, or INCOME -> Groceries)
+        default_type, default_backend = next(iter(allowed_by_type.items()))
+        return {
+            "canonical_category": canonical_category,
+            "backend_category_name": default_backend,
+            "backend_category_type": default_type,
+            "type_compatible": False,
+            "requires_confirmation": True,
+            "reason": (
+                f"Predicted canonical category {canonical_category!r} ({default_type}) conflicts with "
+                f"transaction_type={norm_type!r}; manual confirmation required."
+            ),
+        }
+
+    default_type, default_backend = next(iter(allowed_by_type.items()))
+    return {
+        "canonical_category": canonical_category,
+        "backend_category_name": default_backend,
+        "backend_category_type": default_type,
+        "type_compatible": True,
+        "requires_confirmation": False,
+        "reason": "Mapped to primary seeded backend category.",
+    }
 
 
 def normalize_description(text: object) -> str:
