@@ -82,3 +82,15 @@ Past ----------------------------------------------------------------> Future
 1. **Prediction Auditing:** Each inference record logged in PostgreSQL `expense_predictions` records the model version and generated forecast.
 2. **Reconciliation:** At the conclusion of each calendar month, an automated verification job compares predicted spend vs. actual settled spend to track model drift over time.
 3. **Retraining Threshold:** If 30-day WAPE degrades beyond $25\%$ across active user cohorts, a model recalibration event is flagged.
+
+---
+
+## 6. Documented Limitations & Phase 5.4 Validation Findings
+
+Empirical validation in Phase 5.4 ([categorization_validation_report.md](./categorization_validation_report.md)) established the following boundaries on the current baseline corpus:
+
+- **Dataset Scale & Source Domain Shift:** The primary categorization corpus holds `2,288` clean rows (`1,216` unique normalized descriptions). Source 2 (`daily_household_transactions`) achieves `90.77%` test accuracy (`390` rows), whereas Source 1 (`expense_data_1`) achieves `72.13%` (`61` terse personal-note rows).
+- **Rare-Class & Heterogeneous Segments:** `Housing & Rent` has only `6` rows across `4` unique normalized groups (`0.00%` holdout F1 on `3` test rows from `1` group), and `Other / Miscellaneous` remains heterogeneous (`40.00%` recall / `56.00%` F1).
+- **Masked Tokens & Cross-Label Collisions:** Descriptions contain anonymized tokens (`Place 0`..`Place 5`, `Permanent Residence`). Excluded ambiguous collision groups (`'beer'` and `'water jar'`, `5` rows) trigger safe abstention (`UNCERTAIN_ABSTAIN`).
+- **Mandatory Abstention & Confirmation:** Model confidence scores (`HIGH_CONFIDENCE >= 0.65`, selective accuracy `98.48%` on `329/451` holdout rows) are calibrated heuristics, not correctness guarantees; ambiguous/OOV inputs require abstention or explicit user confirmation.
+- **Forecasting Zero-Day Interpretation:** Zero-filled dates in `datasets/processed/forecasting_daily_d2.csv` (`563/1,359` calendar days) strictly represent **days with no qualifying recorded expenses**, not confirmed zero real-world spending.
